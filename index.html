@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>泰摩拉的命運雙面幣＆吃角子老虎機（含音效版）</title>
+<style>
+  :root {
+    --bg-dark: #141118;
+    --card-bg: #1e1926;
+    --gold: #f5c542;
+    --gold-light: #ffe699;
+    --gold-dark: #b8860b;
+    --crimson: #e04848;
+    --emerald: #38c172;
+    --arcane: #9b6dff;
+    --text-main: #f3effa;
+    --text-muted: #a69cb8;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Microsoft JhengHei", "PingFang TC", sans-serif; }
+
+  body {
+    background: radial-gradient(circle at top, #281e36 0%, var(--bg-dark) 80%);
+    color: var(--text-main);
+    min-height: 100vh;
+    padding: 20px 15px 50px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .container {
+    max-width: 820px;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  /* 標題與音效開關區塊 */
+  header {
+    text-align: center;
+    padding: 15px;
+    border-bottom: 2px solid rgba(245, 197, 66, 0.3);
+    position: relative;
+  }
+  header h1 {
+    color: var(--gold);
+    font-size: 1.8rem;
+    letter-spacing: 2px;
+    text-shadow: 0 0 12px rgba(245, 197, 66, 0.4);
+  }
+  header p {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    margin-top: 6px;
+  }
+  .sound-toggle {
+    margin-top: 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(245, 197, 66, 0.12);
+    border: 1px solid rgba(245, 197, 66, 0.4);
+    color: var(--gold-light);
+    padding: 5px 14px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .sound-toggle:hover { background: rgba(245, 197, 66, 0.25); }
+  .sound-toggle.muted {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: var(--text-muted);
+    color: var(--text-muted);
+  }
+
+  /* 卡片通用樣式 */
+  .card {
+    background: var(--card-bg);
+    border: 1px solid rgba(245, 197, 66, 0.25);
+    border-radius: 14px;
+    padding: 20px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  }
+  .card-title {
+    font-size: 1.15rem;
+    color: var(--gold-light);
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-left: 4px solid var(--gold);
+    padding-left: 10px;
+  }
+
+  /* 常駐神眷 */
+  .passive-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+  }
+  .passive-item {
+    background: rgba(255, 255, 255, 0.04);
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+  .passive-item strong { color: var(--gold); display: block; margin-bottom: 4px; }
+
+  /* 雙欄控制區：拋硬幣 & 機運狀態 */
+  .control-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  @media (max-width: 650px) {
+    .control-grid { grid-template-columns: 1fr; }
+  }
+
+  /* 硬幣樣式 */
+  .coin-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+  .coin {
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #ffe680, #d49b17);
+    border: 4px solid #fff3b0;
+    box-shadow: 0 0 18px rgba(245, 197, 66, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.2rem;
+    font-weight: bold;
+    color: #5c3d00;
+    transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    user-select: none;
+  }
+  .coin.flipping {
+    animation: flipAnim 0.7s ease-in-out;
+  }
+  @keyframes flipAnim {
+    0% { transform: rotateY(0deg) scale(1); }
+    50% { transform: rotateY(900deg) scale(1.25); }
+    100% { transform: rotateY(1800deg) scale(1); }
+  }
+
+  /* 按鈕樣式 */
+  button {
+    cursor: pointer;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 16px;
+    font-size: 0.95rem;
+    font-weight: bold;
+    transition: all 0.2s;
+  }
+  button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    transform: none !important;
+  }
+  .btn-gold {
+    background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+    color: #1c1300;
+    box-shadow: 0 4px 12px rgba(245, 197, 66, 0.3);
+  }
+  .btn-gold:hover:not(:disabled) { filter: brightness(1.1); transform: translateY(-2px); }
+
+  .btn-arcane {
+    background: linear-gradient(135deg, #a77dff, #6d3ce8);
+    color: white;
+    box-shadow: 0 4px 12px rgba(155, 109, 255, 0.3);
+  }
+  .btn-arcane:hover:not(:disabled) { filter: brightness(1.1); transform: translateY(-2px); }
+
+  .btn-outline {
+    background: transparent;
+    border: 1px solid var(--text-muted);
+    color: var(--text-muted);
+    padding: 6px 12px;
+    font-size: 0.85rem;
+  }
+  .btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+
+  /* 狀態徽章 */
+  .status-box {
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: 10px;
+    padding: 14px;
+    text-align: center;
+    margin-bottom: 12px;
+  }
+  .badge {
+    display: inline-block;
+    padding: 5px 14px;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    font-weight: bold;
+    margin-bottom: 8px;
+  }
+  .badge-ready { background: rgba(56, 193, 114, 0.2); color: var(--emerald); border: 1px solid var(--emerald); }
+  .badge-pending { background: rgba(224, 72, 72, 0.2); color: #ff8080; border: 1px solid var(--crimson); }
+
+  /* 吃角子老虎機主體 */
+  .slot-machine {
+    background: linear-gradient(180deg, #2c223b 0%, #1a1424 100%);
+    border: 3px solid var(--gold);
+    border-radius: 16px;
+    padding: 22px;
+    text-align: center;
+    position: relative;
+    box-shadow: 0 0 30px rgba(245, 197, 66, 0.15);
+  }
+  .reels-container {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin: 18px 0;
+  }
+  .reel {
+    width: 95px;
+    height: 105px;
+    background: #0f0c14;
+    border: 2px solid var(--gold-dark);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3rem;
+    box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.9);
+    transition: transform 0.1s;
+  }
+  .reel.spinning {
+    border-color: var(--gold);
+    box-shadow: inset 0 0 15px rgba(245, 197, 66, 0.5);
+  }
+  @media (max-width: 450px) {
+    .reel { width: 78px; height: 88px; font-size: 2.4rem; }
+  }
+
+  /* 開獎結果顯示框 */
+  .result-panel {
+    background: rgba(0, 0, 0, 0.45);
+    border-radius: 10px;
+    padding: 16px;
+    margin-top: 16px;
+    min-height: 110px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .result-header {
+    font-size: 1.2rem;
+    font-weight: bold;
+    margin-bottom: 8px;
+  }
+  .res-bad { color: #ff6b6b; }
+  .res-good { color: #51cf66; }
+  .res-jackpot { color: var(--gold); text-shadow: 0 0 10px rgba(245, 197, 66, 0.6); }
+  .result-desc { font-size: 0.96rem; line-height: 1.6; color: #eae4f2; }
+
+  /* 歷史紀錄與完整表格摺疊 */
+  .log-list {
+    max-height: 140px;
+    overflow-y: auto;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .log-item {
+    padding: 6px 10px;
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: 6px;
+  }
+
+  details summary {
+    cursor: pointer;
+    color: var(--gold-light);
+    font-weight: bold;
+    padding: 6px 0;
+    user-select: none;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 12px;
+    font-size: 0.88rem;
+  }
+  th, td {
+    padding: 10px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    text-align: left;
+    vertical-align: top;
+  }
+  th { color: var(--gold); background: rgba(245, 197, 66, 0.08); }
+  .num-col { width: 45px; text-align: center; font-weight: bold; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>🪙 泰摩拉的命運雙面幣</h1>
+    <p>奇物，稀有（需由「多離」或泰摩拉虔誠信徒同調）｜時械與幸運的拉霸試煉</p>
+    <button id="soundToggleBtn" class="sound-toggle" onclick="toggleSound()">🔊 音效：開啟（點擊測試／切換）</button>
+  </header>
+
+  <!-- 常駐神眷 -->
+  <div class="card">
+    <div class="card-title">✨ 常駐神眷 (Passive Blessings)</div>
+    <div class="passive-grid">
+      <div class="passive-item">
+        <strong>微笑的庇護</strong>
+        術士法術攻擊檢定與法術豁免 DC 獲得 <b>+1</b> 加值。
+      </div>
+      <div class="passive-item">
+        <strong>絕處逢生</strong>
+        進行<b>死亡豁免檢定</b>時具有<b>優勢</b>。
+      </div>
+      <div class="passive-item">
+        <strong>幸運之女的儀容</strong>
+        衣物與身體永不被泥垢血污弄髒；博弈、說服或社交魅力檢定散發自信氣息。
+      </div>
+    </div>
+  </div>
+
+  <!-- 雙欄互動：拋硬幣 & 機運追蹤 -->
+  <div class="control-grid">
+    <!-- 命運的彈指 -->
+    <div class="card">
+      <div class="card-title">
+        <span>🎲 命運的彈指（附贈動作）</span>
+        <button class="btn-outline" onclick="resetCoin()">長休重置</button>
+      </div>
+      <div class="coin-area">
+        <div id="coinVisual" class="coin">🪙</div>
+        <button id="flipBtn" class="btn-gold" onclick="flipCoin()">拋出幸運硬幣</button>
+        <div id="coinResult" style="font-size: 0.9rem; text-align: center; color: var(--text-muted); min-height: 44px;">
+          每次長休可用 1 次，祈求術法點的饋贈。
+        </div>
+      </div>
+    </div>
+
+    <!-- 機運浪湧追蹤 -->
+    <div class="card">
+      <div class="card-title">
+        <span>⚡ 機運浪湧狀態追蹤</span>
+        <button class="btn-outline" onclick="longRestAll()">完整長休</button>
+      </div>
+      <div class="status-box">
+        <div id="tideBadge" class="badge badge-ready">● 機運就緒（可使用優勢）</div>
+        <p id="tideHint" style="font-size: 0.85rem; color: var(--text-muted);">
+          在擲出 d20 前宣告使用，獲得一次檢定優勢。
+        </p>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 8px;">
+        <button id="useTideBtn" class="btn-arcane" onclick="activateTide()">1. 宣告使用「機運優勢」</button>
+        <button id="castTriggerBtn" class="btn-gold" onclick="triggerSlotFromSpell()" disabled>2. 施展術士法術（觸發拉霸並重置）</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 泰摩拉命運吃角子老虎機 -->
+  <div class="slot-machine">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+      <h2 style="color: var(--gold); font-size: 1.35rem;">🎰 泰摩拉命運拉霸機 (1d20)</h2>
+      <button id="manualSpinBtn" class="btn-gold" onclick="spinSlotMachine()">🕹️ 直接拉動拉桿 (1d20)</button>
+    </div>
+
+    <div class="reels-container">
+      <div id="reel1" class="reel">🪙</div>
+      <div id="reel2" class="reel">⚙️</div>
+      <div id="reel3" class="reel">⭐</div>
+    </div>
+
+    <div id="slotResultPanel" class="result-panel">
+      <div class="result-header" style="color: var(--text-muted);">等待命運轉輪啟動...</div>
+      <div class="result-desc">當你使用「機運優勢」後消耗法術位施展術士法術，拉桿將自動拉下！</div>
+    </div>
+  </div>
+
+  <!-- 歷史紀錄 -->
+  <div class="card">
+    <div class="card-title">
+      <span>📜 本次冒險命運紀錄</span>
+      <button class="btn-outline" onclick="clearLogs()">清空紀錄</button>
+    </div>
+    <div id="logList" class="log-list">
+      <div class="log-item">尚無擲骰紀錄。</div>
+    </div>
+  </div>
+
+  <!-- 完整 1-20 參考表 -->
+  <div class="card">
+    <details>
+      <summary>📖 點擊展開／收合：完整 1d20 泰摩拉命運拉霸表</summary>
+      <table>
+        <thead>
+          <tr>
+            <th class="num-col">1d20</th>
+            <th style="width: 32%;">開獎圖案</th>
+            <th>具體效果（持續至下回合結束，除非另有說明）</th>
+          </tr>
+        </thead>
+        <tbody id="fullTableBody"></tbody>
+      </table>
+    </details>
+  </div>
+</div>
+
+<script>
+  /* ================= 網頁離線音效合成器 (Web Audio API) ================= */
+  let audioCtx = null;
+  let soundEnabled = true;
+
+  function initAudio() {
+    if (!audioCtx) {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AudioContext();
+    }
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume();
+    }
+  }
+
+  function toggleSound() {
+    soundEnabled = !soundEnabled;
+    const btn = document.getElementById("soundToggleBtn");
+    if (soundEnabled) {
+      btn.textContent = "🔊 音效：開啟（點擊測試／切換）";
+      btn.classList.remove("muted");
+      playCoinTing();
+    } else {
+      btn.textContent = "🔇 音效：靜音";
+      btn.classList.add("muted");
+    }
+  }
+
+  // 基礎音符產生器
+  function playTone(freq, type, startTime, duration, volume = 0.15, slideTo = null) {
+    if (!soundEnabled) return;
+    initAudio();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, startTime);
+    if (slideTo) {
+      osc.frequency.exponentialRampToValueAtTime(slideTo, startTime + duration);
+    }
+    gain.gain.setValueAtTime(volume, startTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(startTime);
+    osc.stop(startTime + duration);
+  }
+
+  // 硬幣金屬清脆叮噹聲
+  function playCoinTing() {
+    if (!soundEnabled) return;
+    initAudio();
+    const now = audioCtx.currentTime;
+    playTone(1318.5, 'sine', now, 0.35, 0.18);        // E6
+    playTone(1975.5, 'sine', now + 0.05, 0.55, 0.15); // B6
+  }
+
+  // 硬幣正面：神聖微笑和弦
+  function playCoinHeads() {
+    if (!soundEnabled) return;
+    initAudio();
+    const now = audioCtx.currentTime;
+    [523.25, 659.25, 783.99, 1046.50].forEach((freq, i) => {
+      playTone(freq, 'triangle', now + i * 0.08, 0.4, 0.15);
+    });
+  }
+
+  // 硬幣反面：滑稽彈額頭「咚」聲
+  function playCoinTails() {
+    if (!soundEnabled) return;
+    initAudio();
+    const now = audioCtx.currentTime;
+    playTone(220, 'sine', now, 0.18, 0.25, 90);
+    playTone(180, 'triangle', now + 0.15, 0.25, 0.2, 75);
+  }
+
+  // 拉霸機轉輪機械喀噠聲
+  function playReelTick(pitchOffset = 0) {
+    if (!soundEnabled) return;
+    initAudio();
+    const now = audioCtx.currentTime;
+    playTone(320 + pitchOffset, 'square', now, 0.035, 0.04);
+  }
+
+  // 轉輪單格鎖定聲
+  function playReelLock(index) {
+    if (!soundEnabled) return;
+    initAudio();
+    const now = audioCtx.currentTime;
+    const baseFreqs = [440, 554.37, 659.25];
+    playTone(baseFreqs[index], 'triangle', now, 0.15, 0.14);
+  }
+
+  // 1-10 凶：悲劇搞笑滑音小號 (Sad Trombone)
+  function playSadResult() {
+    if (!soundEnabled) return;
+    initAudio();
+    const now = audioCtx.currentTime;
+    playTone(293.66, 'sawtooth', now, 0.28, 0.11);             // D4
+    playTone(277.18, 'sawtooth', now + 0.30, 0.28, 0.11);      // C#4
+    playTone(261.63, 'sawtooth', now + 0.60, 0.28, 0.11);      // C4
+    playTone(246.94, 'sawtooth', now + 0.90, 0.65, 0.12, 185); // B3 -> 滑落
+  }
+
+  // 11-19 吉：明快豎琴好運上升音
+  function playGoodResult() {
+    if (!soundEnabled) return;
+    initAudio();
+    const now = audioCtx.currentTime;
+    const notes = [523.25, 659.25, 783.99, 1046.50, 1318.51];
+    notes.forEach((freq, idx) => {
+      playTone(freq, 'sine', now + idx * 0.07, 0.35, 0.14);
+    });
+  }
+
+  // 20 極吉 777：大滿貫慶祝號角與金幣雨
+  function playJackpot777() {
+    if (!soundEnabled) return;
+    initAudio();
+    const now = audioCtx.currentTime;
+    // 慶祝號角旋律
+    const melody = [
+      { f: 523.25, t: 0.00, d: 0.12 },
+      { f: 659.25, t: 0.13, d: 0.12 },
+      { f: 783.99, t: 0.26, d: 0.12 },
+      { f: 1046.50, t: 0.40, d: 0.35 },
+      { f: 783.99, t: 0.78, d: 0.14 },
+      { f: 1046.50, t: 0.95, d: 0.60 }
+    ];
+    melody.forEach(m => {
+      playTone(m.f, 'triangle', now + m.t, m.d, 0.18);
+      playTone(m.f * 1.5, 'sine', now + m.t, m.d, 0.08);
+    });
+    // 附帶金幣噴發叮噹連響
+    for (let i = 0; i < 6; i++) {
+      playTone(1567.98 + i * 120, 'sine', now + 0.45 + i * 0.09, 0.25, 0.09);
+    }
+  }
+
+  /* ================= 道具資料與邏輯 ================= */
+  const slotData = [
+    { roll: 1, type: "bad", icons: ["💀", "💀", "💀"], title: "極凶：【三個骷髏頭】", desc: "老虎機發出刺耳警報聲，你本回合施展的法術雖然正常生效，但機器隨即噴出一陣濃密黑煙把你炸得灰頭土臉（髮型變成爆炸頭），使你陷入「倒地（Prone）」與「目盲（Blinded）」直到你的下一回合開始。" },
+    { roll: 2, type: "bad", icons: ["⏪", "⏪", "⏪"], title: "大凶：【三個倒轉時鐘】", desc: "老虎機的齒輪逆向狂轉，你的時械魔力突然「倒帶」了三秒鐘——你剛施展完法術的帥氣姿勢瞬間原路倒退回施法前的位置，並因為雙腳打結一屁股跌坐在地（陷入「倒地（Prone）」），且頭頂浮現一圈旋轉小星星，直到下回合結束前在智力與感知檢定上具有「劣勢」。" },
+    { roll: 3, type: "bad", icons: ["🧲", "🧲", "🧲"], title: "大凶：【三個倒立馬蹄鐵】", desc: "老虎機把你的好運全數吸走並彈射給了敵人。直到你的下一回合結束，你在所有攻擊檢定與豁免檢定上承受「劣勢」，而距離你最近的敵人下一次攻擊檢定獲得「優勢」。" },
+    { roll: 4, type: "bad", icons: ["⚙️", "⚙️", "⚙️"], title: "凶：【三個生鏽齒輪】", desc: "老虎機卡死並發出老舊發條「喀噠、喀噠」的噪音，連帶讓你說話也變成齒輪聲。你在下一回合只能執行「動作」或「附贈動作」其中之一，不能同時執行兩者。" },
+    { roll: 5, type: "bad", icons: ["🪙", "🪙", "🪙"], title: "凶：【三個假金幣】", desc: "老虎機的退幣口突然失控，噴出一陣假金幣精準砸在你腦門上，對你造成 1d4 點鈍擊傷害（無視抗性），且你因為眼冒金星，直到下回合開始前無法執行反應（Reaction）。散落的金幣在 1 分鐘後會變成枯葉。" },
+    { roll: 6, type: "bad", icons: ["📢", "📢", "📢"], title: "中凶：【三個大聲公】", desc: "老虎機開始大聲播放熱鬧的酒館背景音樂並強迫你跟著歡唱。直到你的下一回合結束，你無法說謊且必須大聲唱出無意義的小調；你的法術若包含言語成分（V），敵人對你的隱匿感知檢定自動成功，且你若正在專注則必須立刻進行一次 DC 12 體質豁免。" },
+    { roll: 7, type: "bad", icons: ["🍌", "🍌", "🍌"], title: "小凶：【三個香蕉皮】", desc: "老虎機滑稽地把你手上的幸運幣吸進去，再像發射砲彈一樣噴飛到 15 呎外的隨機空地上。在撿回硬幣之前，你暫時失去這枚硬幣提供的所有常駐加值。" },
+    { roll: 8, type: "bad", icons: ["⚓", "⚓", "⚓"], title: "小凶：【三個大鐵砧】", desc: "老虎機在你的雙腳上套了虛擬的黃金大鐵砧。你的移動速度減少 15 呎，且任何試圖推撞或強制移動你的檢定都會自動成功。" },
+    { roll: 9, type: "bad", icons: ["⏰", "⏰", "❓"], title: "微凶：【兩個時鐘＋一個問號】", desc: "老虎機的轉輪卡在半空中延遲了半秒。你在本回合結束前的所有武器與法術攻擊檢定承受 -2 減值，但你的殘影會留在原地困惑敵人，使針對你的下一次攻擊檢定承受 -1 減值。" },
+    { roll: 10, type: "bad", icons: ["🔦", "🔦", "🔦"], title: "微凶：【三個聚光燈】", desc: "老虎機把七彩霓虹舞台燈全打在你臉上（等同於《舞光術》亮度）。在下一回合結束前，你無法從半身掩護中獲益，且敵人對你的遠程攻擊檢定獲得 +1 加值。" },
+    { roll: 11, type: "good", icons: ["⭐", "⭐", "⭐"], title: "微吉：【三個小星星】", desc: "老虎機「叮」的一聲掉出一枚迷你星塵代幣。你在下一次進行屬性檢定或豁免檢定時，可以在看到 d20 結果後、DM 宣布成功與否前，決定額外加上 1d4（不需專注）。" },
+    { roll: 12, type: "good", icons: ["👢", "👢", "👢"], title: "微吉：【三個飛翼靴】", desc: "老虎機吹出一陣帶著酒館麥酒香氣的順風。你立刻可以進行一次不消耗移動力的 15 呎移動，且這次移動不會觸發借機攻擊。" },
+    { roll: 13, type: "good", icons: ["🛡️", "🛡️", "🛡️"], title: "小吉：【三個黃金盾】", desc: "老虎機投影出數枚發光的金色硬幣在你身邊高速旋轉護體。你獲得 10 點臨時生命值，且直到下一回合結束，對你發動近戰攻擊的敵人會被旋轉的金光晃花眼睛，承受 -2 攻擊減值。" },
+    { roll: 14, type: "good", icons: ["💎", "💎", "💎"], title: "小吉：【三個魔力水晶】", desc: "老虎機的出獎口滾出一顆閃亮的魔力結晶。你立刻恢復 1 點已消耗的術法點（不可超過你的上限）。" },
+    { roll: 15, type: "good", icons: ["⚡", "⚡", "⚡"], title: "中吉：【三個發條閃電】", desc: "老虎機與你體內的時械發條同步超頻運轉！你的移動速度增加 15 呎，AC 獲得 +2 加值，且你可以立刻執行一個額外的「疾走（Dash）」或「撤離（Disengage）」動作。" },
+    { roll: 16, type: "good", icons: ["⚜️", "⚜️", "⚜️"], title: "吉：【三個聖騎士徽章】", desc: "老虎機響起莊嚴的聖歌，香奈兒的英勇靈魂氣息短暫與你共鳴。你獲得等同於「你術士等級 + 魅力調整值」的臨時生命值，且你本回合施展的法術或下一次攻擊命中時，額外造成 1d8 點光耀傷害。" },
+    { roll: 17, type: "good", icons: ["🍀", "🍀", "✖️"], title: "吉：【兩個幸運草＋一個雙倍符】", desc: "老虎機觸發了「連擊獎勵」！若你剛剛施展的法術需要進行法術攻擊檢定或迫使目標進行豁免，你可以將該法術的傷害骰或治療骰重擲所有骰出 1 或 2 的骰子（必須接受新結果）。" },
+    { roll: 18, type: "good", icons: ["⏳", "⏳", "⏳"], title: "大吉：【三個黃金沙漏（雙倍加碼）】", desc: "老虎機亮起「BONUS（加碼大獎）」霓虹燈！你剛剛施展的法術額外追加 2d8 點光耀傷害（或 2d8 點治療量）於其中一個目標身上；若該法術沒有傷害或治療效果，則改為返還 1 個最高 3 環的已消耗法術位。" },
+    { roll: 19, type: "good", icons: ["😊", "😊", "😊"], title: "大吉：【三個泰摩拉笑臉】", desc: "老虎機灑下漫天金色亮片並籠罩著你。直到你的下一回合結束，所有盟友在距離你 15 呎內進行的攻擊檢定與豁免檢定都獲得「優勢」，且所有敵人對你的攻擊檢定承受「劣勢」。" },
+    { roll: 20, type: "jackpot", icons: ["7️⃣", "7️⃣", "7️⃣"], title: "極吉：【幸運大滿貫 777（狂熱時間）】", desc: "老虎機響起震耳欲聾的慶祝鈴聲與搖滾樂，進入「777 FEVER TIME」！你立刻解除身上所有負面狀態並恢復 2 點術法點，同時機器從退幣口噴出一陣神聖金幣雨灑向你周圍 15 呎：所有盟友立刻恢復 2d6 + 你的魅力調整值 點生命值，所有敵人則被天降金幣砸得暈頭轉向，陷入「倒地（Prone）」且直到你的下回合結束前攻擊檢定承受劣勢。" }
+  ];
+
+  const spinIcons = ["🪙", "⚙️", "⭐", "💀", "🍀", "7️⃣", "💎", "⏳", "😊", "⚡"];
+  let coinUsed = false;
+  let tideActive = false;
+  let isSpinning = false;
+  let logs = [];
+
+  function initTable() {
+    const tbody = document.getElementById("fullTableBody");
+    tbody.innerHTML = slotData.map(item => `
+      <tr>
+        <td class="num-col" style="color: ${item.type === 'bad' ? '#ff6b6b' : (item.type === 'jackpot' ? '#f5c542' : '#51cf66')}">${item.roll}</td>
+        <td><strong>${item.icons.join(" ")}</strong><br>${item.title}</td>
+        <td>${item.desc}</td>
+      </tr>
+    `).join("");
+  }
+
+  // 拋硬幣功能
+  function flipCoin() {
+    if (coinUsed) return;
+    playCoinTing();
+
+    const coinEl = document.getElementById("coinVisual");
+    const btn = document.getElementById("flipBtn");
+    const resEl = document.getElementById("coinResult");
+
+    btn.disabled = true;
+    coinEl.classList.add("flipping");
+    resEl.innerHTML = "硬幣在空中旋轉閃耀...";
+
+    setTimeout(() => {
+      coinEl.classList.remove("flipping");
+      const isHeads = Math.random() >= 0.5;
+      coinUsed = true;
+
+      if (isHeads) {
+        playCoinHeads();
+        coinEl.textContent = "☀️";
+        resEl.innerHTML = `<span style="color: var(--emerald); font-weight: bold;">【正面：女神的微笑】</span><br>立刻恢復 <b>2 點已消耗的術法點</b>！`;
+        addLog("🪙 命運的彈指：擲出【正面】→ 恢復 2 點術法點");
+      } else {
+        playCoinTails();
+        coinEl.textContent = "🤡";
+        resEl.innerHTML = `<span style="color: #ff8080; font-weight: bold;">【反面：女神的惡作劇】</span><br>恢復 <b>1 點術法點</b>，但額頭受 <b>1 點鈍擊傷害</b>，鼻尖發紅發亮 10 分鐘！`;
+        addLog("🪙 命運的彈指：擲出【反面】→ 恢復 1 點術法點（-1 HP，紅鼻子 10 分鐘）");
+      }
+    }, 700);
+  }
+
+  function resetCoin() {
+    coinUsed = false;
+    document.getElementById("coinVisual").textContent = "🪙";
+    document.getElementById("flipBtn").disabled = false;
+    document.getElementById("coinResult").innerHTML = "每次長休可用 1 次，祈求術法點的饋贈。";
+  }
+
+  // 機運浪湧狀態控制
+  function activateTide() {
+    if (tideActive) return;
+    playCoinTing();
+    tideActive = true;
+    updateTideUI();
+    addLog("⚡ 宣告使用「機運浪湧」→ 獲得一次 d20 檢定優勢");
+  }
+
+  function triggerSlotFromSpell() {
+    if (!tideActive || isSpinning) return;
+    tideActive = false;
+    updateTideUI();
+    spinSlotMachine();
+  }
+
+  function updateTideUI() {
+    const badge = document.getElementById("tideBadge");
+    const hint = document.getElementById("tideHint");
+    const useBtn = document.getElementById("useTideBtn");
+    const castBtn = document.getElementById("castTriggerBtn");
+
+    if (!tideActive) {
+      badge.className = "badge badge-ready";
+      badge.textContent = "● 機運就緒（可使用優勢）";
+      hint.textContent = "在擲出 d20 前宣告使用，獲得一次檢定優勢。";
+      useBtn.disabled = false;
+      castBtn.disabled = true;
+    } else {
+      badge.className = "badge badge-pending";
+      badge.textContent = "⏳ 等待施展法術觸發拉霸";
+      hint.textContent = "已消耗優勢！下次消耗法術位施放術士法術時將自動抽獎並重置。";
+      useBtn.disabled = true;
+      castBtn.disabled = false;
+    }
+  }
+
+  function longRestAll() {
+    resetCoin();
+    tideActive = false;
+    updateTideUI();
+    addLog("🏕️ 完成長休：硬幣次數與機運浪湧狀態已全部重置。");
+  }
+
+  // 吃角子老虎機轉動與開獎
+  function spinSlotMachine() {
+    if (isSpinning) return;
+    isSpinning = true;
+
+    const manualBtn = document.getElementById("manualSpinBtn");
+    const castBtn = document.getElementById("castTriggerBtn");
+    const panel = document.getElementById("slotResultPanel");
+    const reels = [
+      document.getElementById("reel1"),
+      document.getElementById("reel2"),
+      document.getElementById("reel3")
+    ];
+
+    manualBtn.disabled = true;
+    castBtn.disabled = true;
+    reels.forEach(r => r.classList.add("spinning"));
+
+    panel.innerHTML = `
+      <div class="result-header" style="color: var(--gold);">🎰 命運齒輪高速旋轉中...</div>
+      <div class="result-desc">泰摩拉正在雲端看著你的骰子...</div>
+    `;
+
+    const roll = Math.floor(Math.random() * 20) + 1;
+    const result = slotData[roll - 1];
+
+    let ticks = 0;
+    const interval = setInterval(() => {
+      ticks++;
+      playReelTick((ticks % 4) * 35);
+
+      if (ticks < 12) {
+        reels[0].textContent = spinIcons[Math.floor(Math.random() * spinIcons.length)];
+      } else if (ticks === 12) {
+        reels[0].textContent = result.icons[0];
+        playReelLock(0);
+      }
+
+      if (ticks < 18) {
+        reels[1].textContent = spinIcons[Math.floor(Math.random() * spinIcons.length)];
+      } else if (ticks === 18) {
+        reels[1].textContent = result.icons[1];
+        playReelLock(1);
+      }
+
+      if (ticks < 24) {
+        reels[2].textContent = spinIcons[Math.floor(Math.random() * spinIcons.length)];
+      } else {
+        reels[2].textContent = result.icons[2];
+        playReelLock(2);
+        clearInterval(interval);
+        reels.forEach(r => r.classList.remove("spinning"));
+
+        // 播放對應開獎音效
+        setTimeout(() => {
+          if (result.type === "bad") playSadResult();
+          else if (result.type === "jackpot") playJackpot777();
+          else playGoodResult();
+        }, 120);
+
+        const titleClass = result.type === "bad" ? "res-bad" : (result.type === "jackpot" ? "res-jackpot" : "res-good");
+        panel.innerHTML = `
+          <div class="result-header ${titleClass}">[1d20 骰出：${result.roll}] ${result.title}</div>
+          <div class="result-desc">${result.desc}</div>
+        `;
+
+        addLog(`🎰 拉霸機骰出 [${result.roll}] ${result.title}`);
+        isSpinning = false;
+        manualBtn.disabled = false;
+        updateTideUI();
+      }
+    }, 65);
+  }
+
+  function addLog(text) {
+    const now = new Date();
+    const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    logs.unshift(`[${timeStr}] ${text}`);
+    renderLogs();
+  }
+
+  function renderLogs() {
+    const listEl = document.getElementById("logList");
+    if (logs.length === 0) {
+      listEl.innerHTML = `<div class="log-item">尚無擲骰紀錄。</div>`;
+      return;
+    }
+    listEl.innerHTML = logs.map(l => `<div class="log-item">${l}</div>`).join("");
+  }
+
+  function clearLogs() {
+    logs = [];
+    renderLogs();
+  }
+
+  initTable();
+</script>
+
+</body>
+</html>
